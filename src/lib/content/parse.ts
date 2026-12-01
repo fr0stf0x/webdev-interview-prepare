@@ -55,7 +55,9 @@ function checkNoRawHtml(raw: string, errors: string[], id: string) {
 }
 
 function checkPersonalInfo(raw: string, errors: string[], id: string) {
-  if (EMAIL_RE.test(raw)) {
+  // Bỏ qua email mẫu trong ví dụ (example.com, test, a@b.com…)
+  const PLACEHOLDER_EMAIL_RE = /[A-Za-z0-9._%+-]+@(?:[a-z]{1,2}\.(?:com|net|org)|(?:[A-Za-z0-9-]+\.)*(?:example|test|localhost|invalid)(?:\.[a-z]{2,})?)\b/g;
+  if (EMAIL_RE.test(raw.replace(PLACEHOLDER_EMAIL_RE, ""))) {
     errors.push(`${id}: có vẻ chứa địa chỉ email — không được đưa thông tin cá nhân vào nội dung công khai`);
   }
 }
