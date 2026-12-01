@@ -1,13 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-
-export type Lang = "vi" | "en";
+import { translate, type Lang, type TranslationKey } from "@/lib/i18n";
 
 interface LanguageContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
   toggle: () => void;
+  t: (key: TranslationKey, values?: Record<string, string | number>) => string;
 }
 
 const STORAGE_KEY = "study-site-lang";
@@ -23,6 +23,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     if (stored === "vi" || stored === "en") setLangState(stored);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const setLang = useCallback((value: Lang) => {
     setLangState(value);
     window.localStorage.setItem(STORAGE_KEY, value);
@@ -36,7 +40,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  return <LanguageContext.Provider value={{ lang, setLang, toggle }}>{children}</LanguageContext.Provider>;
+  const t = useCallback(
+    (key: TranslationKey, values?: Record<string, string | number>) => translate(lang, key, values),
+    [lang]
+  );
+
+  return <LanguageContext.Provider value={{ lang, setLang, toggle, t }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

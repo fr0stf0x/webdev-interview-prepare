@@ -3,6 +3,7 @@ import type {
   AlgoQuestion,
   Difficulty,
   FrontMatter,
+  InterviewFollowUp,
   InterviewQuestion,
   Level,
   ParsedFile,
@@ -59,6 +60,49 @@ function checkPersonalInfo(raw: string, errors: string[], id: string) {
   }
 }
 
+function parseStructuredFollowUps(raw: string, questionId: string, errors: string[]): InterviewFollowUp[] {
+  const section = raw.match(/\*\*Follow-up:\*\*\s*([\s\S]*?)(?=\n---\s*$|$)/)?.[1];
+  if (!section) return [];
+
+  const headingRe = /^####\s+(fu-\d+)\s*$/gm;
+  const headings: { id: string; start: number; end: number }[] = [];
+  let match: RegExpExecArray | null;
+  while ((match = headingRe.exec(section))) {
+    headings.push({ id: match[1], start: match.index, end: match.index + match[0].length });
+  }
+  if (headings.length === 0) {
+    errors.push(`${questionId}: **Follow-up:** phải có ít nhất một heading #### fu-N`);
+    return [];
+  }
+
+  const seen = new Set<string>();
+  const followUps: InterviewFollowUp[] = [];
+  for (const [index, heading] of headings.entries()) {
+    const contextId = `${questionId}/${heading.id}`;
+    if (seen.has(heading.id)) {
+      errors.push(`${contextId}: id follow-up bị lặp trong cùng câu`);
+      continue;
+    }
+    seen.add(heading.id);
+
+    const block = section.slice(heading.end, headings[index + 1]?.start ?? section.length);
+    const vi = block.match(/\*\*VI:\*\*\s*(.+)/)?.[1]?.trim();
+    const en = block.match(/\*\*EN:\*\*\s*(.+)/)?.[1]?.trim();
+    const answerVi = block
+      .match(/\*\*Trả lời:\*\*\s*([\s\S]*?)(?=\*\*Answer \(EN\):\*\*|$)/)?.[1]
+      ?.trim();
+    const answerEn = block.match(/\*\*Answer \(EN\):\*\*\s*([\s\S]*?)$/)?.[1]?.trim();
+
+    if (!vi) errors.push(`${contextId}: thiếu **VI:**`);
+    if (!en) errors.push(`${contextId}: thiếu **EN:**`);
+    if (!answerVi) errors.push(`${contextId}: thiếu **Trả lời:**`);
+    if (vi && en && answerVi) {
+      followUps.push({ id: heading.id, vi, en, answerVi, answerEn: answerEn || undefined });
+    }
+  }
+  return followUps;
+}
+
 function parseInterviewBlock(id: string, raw: string, sectionSlug: string, errors: string[]): InterviewQuestion | null {
   checkNoRawHtml(raw, errors, id);
   checkPersonalInfo(raw, errors, id);
@@ -97,13 +141,26 @@ function parseInterviewBlock(id: string, raw: string, sectionSlug: string, error
   if (!en) errors.push(`${id}: thiếu **EN:**`);
 
   const answerMatch = raw.match(
-    /\*\*Trả lời chi tiết:\*\*\s*([\s\S]*?)(?=\*\*Câu hỏi follow-up thường gặp:\*\*|\n---\s*$|$)/
+    /\*\*Trả lời chi tiết:\*\*\s*([\s\S]*?)(?=\*\*Detailed answer \(EN\):\*\*|\*\*Follow-up:\*\*|\*\*Câu hỏi follow-up thường gặp:\*\*|\n---\s*$|$)/
   );
   const answerVi = answerMatch?.[1]?.trim();
   if (!answerVi) errors.push(`${id}: thiếu **Trả lời chi tiết:**`);
 
-  const followUpMatch = raw.match(/\*\*Câu hỏi follow-up thường gặp:\*\*\s*([\s\S]*?)(?=\n---\s*$|$)/);
-  const followUp = followUpMatch?.[1]?.trim();
+  const answerEnMatch = raw.match(
+    /\*\*Detailed answer \(EN\):\*\*\s*([\s\S]*?)(?=\*\*Follow-up:\*\*|\*\*Câu hỏi follow-up thường gặp:\*\*|\n---\s*$|$)/
+  );
+  const answerEn = answerEnMatch?.[1]?.trim();
+  if (/\*\*Common follow-ups \(EN\):\*\*/.test(raw)) {
+    errors.push(`${id}: **Common follow-ups (EN):** không còn được hỗ trợ; dùng các khối #### fu-N`);
+  }
+
+  let followUps = parseStructuredFollowUps(raw, id, errors);
+  if (followUps.length === 0 && !/\*\*Follow-up:\*\*/.test(raw)) {
+    const legacy = raw
+      .match(/\*\*Câu hỏi follow-up thường gặp:\*\*\s*([\s\S]*?)(?=\n---\s*$|$)/)?.[1]
+      ?.trim();
+    if (legacy) followUps = [{ id: "fu-1", vi: legacy, en: legacy }];
+  }
 
 
   if (!vi || !en || !answerVi || !LEVELS.includes(level) || tags.length === 0) return null;
@@ -117,7 +174,8 @@ function parseInterviewBlock(id: string, raw: string, sectionSlug: string, error
     vi,
     en,
     answerVi,
-    followUp: followUp || undefined,
+    answerEn: answerEn || undefined,
+    followUps,
   };
 }
 

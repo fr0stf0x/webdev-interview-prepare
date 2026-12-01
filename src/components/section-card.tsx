@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { LocalizedText } from "@/components/localized-text";
 
 export function SectionCard({
   href,
@@ -9,8 +10,8 @@ export function SectionCard({
   count,
 }: {
   href: string;
-  title: string;
-  description: string;
+  title: React.ReactNode;
+  description: React.ReactNode;
   count: number;
 }) {
   return (
@@ -22,7 +23,7 @@ export function SectionCard({
             <p className="line-clamp-2 text-sm text-muted-foreground">{description}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
-            <span>{count} câu</span>
+            <span><LocalizedText id="questionCount" values={{ count }} /></span>
             <ChevronRight className="size-4" />
           </div>
         </CardContent>

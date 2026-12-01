@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerReveal } from "@/components/answer-reveal";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CodeBlock } from "@/components/code-block";
+import { FilterChipLink } from "@/components/filter-chip";
 import { HintsProgressive } from "@/components/hints-progressive";
+import { LocalizedText } from "@/components/localized-text";
 import { ShareButton } from "@/components/share-button";
 import { SwipeNav } from "@/components/swipe-nav";
-import { Badge } from "@/components/ui/badge";
 import { getAdjacentQuestions, getAlgoQuestion, getAlgoSection, getAlgoSections } from "@/lib/content/loader";
+import { getSectionCopy } from "@/lib/i18n";
 
 export const dynamicParams = false;
 
@@ -37,6 +39,7 @@ export default async function AlgoQuestionPage({
   const section = getAlgoSection(slug);
   const question = getAlgoQuestion(slug, id);
   if (!section || !question) notFound();
+  const sectionEn = getSectionCopy("algo", section.slug, section);
 
   const { prev, next } = getAdjacentQuestions("algo", slug, id);
   const prevUrl = prev ? `/algo/${slug}/${prev.id}` : null;
@@ -45,18 +48,28 @@ export default async function AlgoQuestionPage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-      <Link
-        href={`/algo/${slug}`}
-        className="inline-flex min-h-[44px] items-center text-sm text-muted-foreground hover:underline sm:min-h-0"
-      >
-        ← {section.title}
-      </Link>
+      <Breadcrumbs
+        items={[
+          { href: "/", labelKey: "home" },
+          { href: "/algo", labelKey: "algorithms" },
+          { href: `/algo/${slug}`, label: section.title, labelEn: sectionEn.title },
+        ]}
+      />
       <SwipeNav prevUrl={prevUrl} nextUrl={nextUrl}>
         <div className="space-y-4">
           <h1 className="text-xl font-bold sm:text-2xl">{question.title}</h1>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="secondary">{question.difficulty}</Badge>
-            <Badge variant="outline">{question.pattern}</Badge>
+            <FilterChipLink
+              href={`/algo/${slug}?difficulty=${encodeURIComponent(question.difficulty)}`}
+              label={question.difficulty}
+              value={question.difficulty}
+              tone="difficulty"
+            />
+            <FilterChipLink
+              href={`/algo/${slug}?pattern=${encodeURIComponent(question.pattern)}`}
+              label={question.pattern}
+              value={question.pattern}
+            />
             {question.leetcode && (
               <a
                 href={question.leetcode}
@@ -73,7 +86,7 @@ export default async function AlgoQuestionPage({
           <p className="text-sm leading-relaxed">{question.summary}</p>
 
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Gợi ý</h2>
+            <h2 className="mb-2 text-sm font-semibold text-muted-foreground"><LocalizedText id="hint" /></h2>
             <HintsProgressive hints={question.hints} />
           </div>
 
@@ -81,11 +94,11 @@ export default async function AlgoQuestionPage({
             <div className="space-y-4">
               <CodeBlock code={question.solutionCode} lang={question.solutionLang} />
               <p className="text-sm">
-                <span className="font-semibold">Độ phức tạp: </span>
+                <span className="font-semibold"><LocalizedText id="complexity" />: </span>
                 {question.complexity}
               </p>
               <p className="text-sm">
-                <span className="font-semibold">Trade-off &amp; edge case: </span>
+                <span className="font-semibold"><LocalizedText id="tradeoffs" />: </span>
                 {question.tradeoffs}
               </p>
             </div>

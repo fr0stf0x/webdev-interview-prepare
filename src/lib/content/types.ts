@@ -19,7 +19,16 @@ export interface InterviewQuestion {
   vi: string;
   en: string;
   answerVi: string;
-  followUp?: string;
+  answerEn?: string;
+  followUps: InterviewFollowUp[];
+}
+
+export interface InterviewFollowUp {
+  id: string;
+  vi: string;
+  en: string;
+  answerVi?: string;
+  answerEn?: string;
 }
 
 export interface AlgoQuestion {

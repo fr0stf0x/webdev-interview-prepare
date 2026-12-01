@@ -2,7 +2,7 @@
 
 import { create, insertMultiple, search as oramaSearch, type Orama } from "@orama/orama";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -14,14 +14,18 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Search } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 
 interface SearchDoc {
   id: string;
   kind: "interview" | "algo";
   url: string;
-  sectionTitle: string;
-  title: string;
-  snippet: string;
+  sectionTitleVi: string;
+  sectionTitleEn: string;
+  titleVi: string;
+  titleEn: string;
+  snippetVi: string;
+  snippetEn: string;
   tags: string[];
   level: string;
 }
@@ -30,9 +34,12 @@ const SCHEMA = {
   id: "string",
   kind: "string",
   url: "string",
-  sectionTitle: "string",
-  title: "string",
-  snippet: "string",
+  sectionTitleVi: "string",
+  sectionTitleEn: "string",
+  titleVi: "string",
+  titleEn: "string",
+  snippetVi: "string",
+  snippetEn: "string",
   tags: "string[]",
   level: "string",
 } as const;
@@ -41,8 +48,34 @@ export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
   const [results, setResults] = useState<SearchDoc[]>([]);
-  const dbRef = useRef<Orama<typeof SCHEMA> | null>(null);
+  const [db, setDb] = useState<Orama<typeof SCHEMA> | null>(null);
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const loadPromiseRef = useRef<Promise<void> | null>(null);
   const router = useRouter();
+  const { lang, t } = useLanguage();
+
+  const loadIndex = useCallback(() => {
+    if (db || loadPromiseRef.current) return loadPromiseRef.current ?? Promise.resolve();
+
+    setStatus("loading");
+    const promise = (async () => {
+      try {
+        const nextDb = create({ schema: SCHEMA });
+        const res = await fetch("/search-index.json");
+        if (!res.ok) throw new Error(`Search index returned ${res.status}`);
+        const docs: SearchDoc[] = await res.json();
+        await insertMultiple(nextDb, docs);
+        setDb(nextDb);
+        setStatus("ready");
+      } catch {
+        setStatus("error");
+      } finally {
+        loadPromiseRef.current = null;
+      }
+    })();
+    loadPromiseRef.current = promise;
+    return promise;
+  }, [db]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -58,35 +91,27 @@ export function SearchDialog() {
   }, []);
 
   useEffect(() => {
-    if (!open || dbRef.current) return;
-    (async () => {
-      const db = create({ schema: SCHEMA });
-      const res = await fetch("/search-index.json");
-      const docs: SearchDoc[] = await res.json();
-      await insertMultiple(db, docs);
-      dbRef.current = db;
-    })();
-  }, [open]);
+    if (!open || db) return;
+    void loadIndex();
+  }, [db, loadIndex, open]);
 
   useEffect(() => {
-    if (!dbRef.current) return;
+    if (!db) return;
     if (!term.trim()) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- clearing results when the search term is emptied, not derivable without the effect
       setResults([]);
       return;
     }
     const timer = setTimeout(async () => {
-      const db = dbRef.current;
-      if (!db) return;
       const res = await oramaSearch(db, {
         term,
-        properties: ["title", "snippet", "tags", "sectionTitle"],
+        properties: ["titleVi", "titleEn", "snippetVi", "snippetEn", "tags", "sectionTitleVi", "sectionTitleEn"],
         limit: 20,
       });
       setResults(res.hits.map((h) => h.document as SearchDoc));
     }, 120);
     return () => clearTimeout(timer);
-  }, [term]);
+  }, [db, term]);
 
   return (
     <>
@@ -95,16 +120,26 @@ export function SearchDialog() {
         size="sm"
         className="gap-2 text-muted-foreground"
         onClick={() => setOpen(true)}
-        aria-label="Tìm kiếm"
+        onMouseEnter={() => void loadIndex()}
+        onFocus={() => void loadIndex()}
+        aria-label={t("search")}
       >
         <Search className="size-4" />
-        <span className="hidden sm:inline">Tìm kiếm</span>
+        <span className="hidden sm:inline">{t("search")}</span>
       </Button>
-      <CommandSearchDialog open={open} onOpenChange={setOpen} title="Tìm kiếm" description="Tìm câu hỏi phỏng vấn hoặc bài thuật toán">
+      <CommandSearchDialog open={open} onOpenChange={setOpen} title={t("search")} description={t("searchDescription")}>
         <Command shouldFilter={false}>
-          <CommandInput placeholder="Tìm câu hỏi, tag, bài thuật toán..." value={term} onValueChange={setTerm} />
+          <CommandInput placeholder={t("searchPlaceholder")} value={term} onValueChange={setTerm} />
           <CommandList>
-            <CommandEmpty>{term.trim() ? "Không tìm thấy kết quả." : "Gõ để tìm kiếm."}</CommandEmpty>
+            <CommandEmpty>
+              {status === "loading" || status === "idle"
+                ? t("searchLoading")
+                : status === "error"
+                  ? t("searchError")
+                  : term.trim()
+                    ? t("searchEmpty")
+                    : t("searchPrompt")}
+            </CommandEmpty>
             <CommandGroup>
               {results.map((doc) => (
                 <CommandItem
@@ -116,9 +151,9 @@ export function SearchDialog() {
                   }}
                 >
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate">{doc.title}</span>
+                    <span className="truncate">{lang === "vi" ? doc.titleVi : doc.titleEn}</span>
                     <span className="truncate text-xs text-muted-foreground">
-                      {doc.sectionTitle} · {doc.level}
+                      {lang === "vi" ? doc.sectionTitleVi : doc.sectionTitleEn} · {doc.level}
                     </span>
                   </div>
                 </CommandItem>

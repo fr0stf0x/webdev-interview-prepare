@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/providers/language-provider";
 
 const SWIPE_THRESHOLD = 60;
 
@@ -18,6 +19,7 @@ export function SwipeNav({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const onTouchStart = (e: React.TouchEvent) => {
@@ -44,22 +46,22 @@ export function SwipeNav({
         {prevUrl ? (
           <Button variant="outline" size="sm" className="gap-1" render={<Link href={prevUrl} />}>
             <ChevronLeft className="size-4" />
-            Trước
+            {t("previous")}
           </Button>
         ) : (
           <Button variant="outline" size="sm" className="gap-1" disabled>
             <ChevronLeft className="size-4" />
-            Trước
+            {t("previous")}
           </Button>
         )}
         {nextUrl ? (
           <Button variant="outline" size="sm" className="gap-1" render={<Link href={nextUrl} />}>
-            Sau
+            {t("next")}
             <ChevronRight className="size-4" />
           </Button>
         ) : (
           <Button variant="outline" size="sm" className="gap-1" disabled>
-            Sau
+            {t("next")}
             <ChevronRight className="size-4" />
           </Button>
         )}

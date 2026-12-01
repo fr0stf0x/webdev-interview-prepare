@@ -6,7 +6,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const interviewSections = getInterviewSections();
   const algoSections = getAlgoSections();
 
-  const entries: MetadataRoute.Sitemap = [{ url: SITE_URL, changeFrequency: "weekly", priority: 1 }];
+  const entries: MetadataRoute.Sitemap = [
+    { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/interview`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/algo`, changeFrequency: "weekly", priority: 0.8 },
+  ];
 
   for (const section of interviewSections) {
     entries.push({ url: `${SITE_URL}/interview/${section.slug}`, changeFrequency: "weekly", priority: 0.7 });

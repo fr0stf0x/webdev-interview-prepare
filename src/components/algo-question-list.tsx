@@ -1,17 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useMemo } from "react";
 import { EmptyState } from "@/components/empty-state";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import type { AlgoQuestion } from "@/lib/content/types";
+import { FilterChipButton, FilterChipLink } from "@/components/filter-chip";
+import { useLanguage } from "@/components/providers/language-provider";
+import { Button } from "@/components/ui/button";
+import type { AlgoQuestion, Difficulty } from "@/lib/content/types";
+
+const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
+
+function selectedValues(searchParams: URLSearchParams, key: string, allowed: string[]): string[] {
+  const values = searchParams
+    .getAll(key)
+    .flatMap((value) => value.split(","))
+    .filter((value) => allowed.includes(value));
+  return [...new Set(values)];
+}
 
 export function AlgoQuestionList({
   sectionSlug,
@@ -20,72 +26,124 @@ export function AlgoQuestionList({
   sectionSlug: string;
   questions: AlgoQuestion[];
 }) {
-  const [difficulty, setDifficulty] = useState<string>("all");
-  const [pattern, setPattern] = useState<string>("all");
+  const { t } = useLanguage();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const allPatterns = useMemo(() => {
     const set = new Set<string>();
-    for (const q of questions) set.add(q.pattern);
+    for (const question of questions) set.add(question.pattern);
     return Array.from(set).sort();
   }, [questions]);
 
-  const filtered = questions.filter((q) => {
-    if (difficulty !== "all" && q.difficulty !== difficulty) return false;
-    if (pattern !== "all" && q.pattern !== pattern) return false;
+  const rawDifficulty = searchParams.get("difficulty");
+  const difficulty = DIFFICULTIES.includes(rawDifficulty as Difficulty) ? (rawDifficulty as Difficulty) : null;
+  const patterns = selectedValues(searchParams, "pattern", allPatterns);
+
+  const filtered = questions.filter((question) => {
+    if (difficulty && question.difficulty !== difficulty) return false;
+    if (patterns.length > 0 && !patterns.includes(question.pattern)) return false;
     return true;
   });
 
+  const replaceFilters = (key: "difficulty" | "pattern", values: string[]) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete(key);
+    for (const value of values) params.append(key, value);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+
+  const clearFilters = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("difficulty");
+    params.delete("pattern");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+
   if (questions.length === 0) {
-    return (
-      <EmptyState title="Mục này chưa có bài nào" description="Nội dung đang được chuẩn hoá, quay lại sau." />
-    );
+    return <EmptyState title={t("emptyAlgoSectionTitle")} description={t("emptySectionDescription")} />;
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <Select value={difficulty} onValueChange={(v) => setDifficulty(v ?? "all")}>
-          <SelectTrigger className="w-[130px]" size="sm">
-            <SelectValue placeholder="Difficulty" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Mọi độ khó</SelectItem>
-            <SelectItem value="easy">Easy</SelectItem>
-            <SelectItem value="medium">Medium</SelectItem>
-            <SelectItem value="hard">Hard</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={pattern} onValueChange={(v) => setPattern(v ?? "all")}>
-          <SelectTrigger className="w-[150px]" size="sm">
-            <SelectValue placeholder="Pattern" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Mọi pattern</SelectItem>
-            {allPatterns.map((p) => (
-              <SelectItem key={p} value={p}>
-                {p}
-              </SelectItem>
+      <div className="space-y-3 rounded-xl border bg-muted/20 p-3">
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold">{t("difficulty")}</legend>
+          <div className="flex flex-wrap gap-2">
+            <FilterChipButton label={t("all")} value="all" selected={!difficulty} onClick={() => replaceFilters("difficulty", [])} />
+            {DIFFICULTIES.map((value) => (
+              <FilterChipButton
+                key={value}
+                label={value}
+                value={value}
+                tone="difficulty"
+                selected={difficulty === value}
+                onClick={() => replaceFilters("difficulty", difficulty === value ? [] : [value])}
+              />
             ))}
-          </SelectContent>
-        </Select>
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold">{t("pattern")}</legend>
+          <div className="flex flex-wrap gap-2">
+            <FilterChipButton label={t("all")} value="all" selected={patterns.length === 0} onClick={() => replaceFilters("pattern", [])} />
+            {allPatterns.map((value) => (
+              <FilterChipButton
+                key={value}
+                label={value}
+                value={value}
+                tone="tag"
+                selected={patterns.includes(value)}
+                onClick={() =>
+                  replaceFilters(
+                    "pattern",
+                    patterns.includes(value) ? patterns.filter((pattern) => pattern !== value) : [...patterns, value]
+                  )
+                }
+              />
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+          <span className="text-muted-foreground">{t("resultCount", { count: filtered.length })}</span>
+          {(difficulty || patterns.length > 0) && (
+            <Button variant="ghost" size="sm" onClick={clearFilters}>
+              {t("clearFilters")}
+            </Button>
+          )}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState title="Không có bài phù hợp" description="Thử bỏ bớt điều kiện lọc." />
+        <EmptyState title={t("noAlgoResults")} description={t("fewerFiltersHint")} />
       ) : (
         <ul className="space-y-2">
-          {filtered.map((q) => (
-            <li key={q.id}>
+          {filtered.map((question) => (
+            <li key={question.id} className="rounded-lg border px-4 py-3 transition-colors hover:border-foreground/30">
               <Link
-                href={`/algo/${sectionSlug}/${q.id}`}
-                className="block rounded-lg border px-4 py-3 transition-colors hover:border-foreground/30 active:bg-muted/50"
+                href={`/algo/${sectionSlug}/${question.id}`}
+                className="flex min-h-[44px] items-center rounded-md font-medium hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <p className="font-medium">{q.title}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  <Badge variant="secondary">{q.difficulty}</Badge>
-                  <Badge variant="outline">{q.pattern}</Badge>
-                </div>
+                {question.title}
               </Link>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <FilterChipLink
+                  href={`/algo/${sectionSlug}?difficulty=${encodeURIComponent(question.difficulty)}`}
+                  label={question.difficulty}
+                  value={question.difficulty}
+                  tone="difficulty"
+                />
+                <FilterChipLink
+                  href={`/algo/${sectionSlug}?pattern=${encodeURIComponent(question.pattern)}`}
+                  label={question.pattern}
+                  value={question.pattern}
+                />
+              </div>
             </li>
           ))}
         </ul>

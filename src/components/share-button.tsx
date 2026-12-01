@@ -3,9 +3,11 @@
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function ShareButton({ title, url }: { title: string; url: string }) {
   const [copied, setCopied] = useState(false);
+  const { t } = useLanguage();
 
   const handleShare = async () => {
     const fullUrl = window.location.origin + url;
@@ -25,7 +27,7 @@ export function ShareButton({ title, url }: { title: string; url: string }) {
   return (
     <Button variant="outline" size="sm" className="gap-2" onClick={handleShare}>
       {copied ? <Check className="size-4" /> : <Share2 className="size-4" />}
-      {copied ? "Đã copy link" : "Chia sẻ"}
+      {copied ? t("copied") : t("share")}
     </Button>
   );
 }

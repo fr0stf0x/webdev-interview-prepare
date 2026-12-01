@@ -1,6 +1,6 @@
 import { Inbox } from "lucide-react";
 
-export function EmptyState({ title, description }: { title: string; description: string }) {
+export function EmptyState({ title, description }: { title: React.ReactNode; description: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-16 text-center">
       <Inbox className="size-8 text-muted-foreground" />

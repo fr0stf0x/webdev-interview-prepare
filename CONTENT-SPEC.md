@@ -34,7 +34,24 @@ Mỗi câu bắt đầu bằng heading cấp 3 có id ổn định (không bao g
 **Trả lời chi tiết:**
 - ...
 
-**Câu hỏi follow-up thường gặp:** ...
+**Detailed answer (EN):**
+- ...
+
+**Follow-up:**
+
+#### fu-1
+**VI:** Câu hỏi follow-up bằng tiếng Việt?
+**EN:** Follow-up question in English?
+**Trả lời:**
+- ...
+**Answer (EN):**
+- ...
+
+#### fu-2
+**VI:** ...
+**EN:** ...
+**Trả lời:**
+- ...
 
 ---
 ```
@@ -42,6 +59,11 @@ Mỗi câu bắt đầu bằng heading cấp 3 có id ổn định (không bao g
 - Prefix id theo mục: `fun`, `fe`, `be`, `db`, `trend`, `ai`, `beh` + 3 chữ số.
 - `level`: `mid` | `senior` | `staff`. `tags`: chữ thường, ngăn bởi dấu phẩy.
 - Câu mới luôn nhận số tiếp theo; không đánh số lại câu cũ.
+- Khối `**Detailed answer (EN):**` là tuỳ chọn và nằm ngay sau `**Trả lời chi tiết:**`.
+- Nhóm follow-up là tuỳ chọn, bắt đầu bằng `**Follow-up:**`. Mỗi follow-up dùng heading `#### fu-N`; id không được trùng trong cùng một câu.
+- Trong mỗi follow-up, `**VI:**`, `**EN:**` và `**Trả lời:**` là bắt buộc; `**Answer (EN):**` là tuỳ chọn.
+- Format cũ `**Câu hỏi follow-up thường gặp:** ...` vẫn được đọc như một follow-up `fu-1` chưa có đáp án riêng để tương thích trong giai đoạn chuyển đổi. Nội dung mới không dùng format cũ.
+- Khi chưa có khối EN, giao diện tiếng Anh sẽ báo đang bổ sung và hiển thị tạm câu trả lời tiếng Việt.
 
 ## 4. Bài thuật toán (kind: algo)
 
