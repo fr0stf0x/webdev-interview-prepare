@@ -2,11 +2,18 @@
 
 Web ôn tập công khai, đọc nội dung trực tiếp từ các file markdown dưới đây lúc build. Mọi file nội dung PHẢI theo spec này; build sẽ fail nếu sai.
 
-## 1. Vị trí file (nguồn sự thật, ổn định — không ghi vào thư mục thread tạm)
+## 1. Vị trí file (nguồn sự thật nằm trong repo)
 
-- Interview Vault: `$INTERVIEW_CONTENT_SRC/<section>.md`
-- Algo Coach: `$ALGO_CONTENT_SRC/<topic>.md`
-- File không phải nội dung (progress.md, algo-log.md, MEMORY.md) bị bỏ qua.
+- Câu hỏi phỏng vấn: `content/interview/<section>.md`
+- Bài thuật toán: `content/algo/<topic>.md`
+- Bot nội dung sửa trực tiếp các file này, sau đó:
+  1. `git pull --rebase` trước khi sửa và trước khi commit
+  2. `pnpm lint:content` phải pass (nên chạy cả `pnpm build` nếu sửa nhiều)
+  3. `git add content/...` — chỉ add đúng file mình sửa, không `git add -A`
+  4. commit message dạng `content(<section>): ...`, không có dòng Co-Authored-By / Generated with
+  5. `git push` (không force push). Push lên `main` sẽ tự deploy Vercel.
+- File ghi chú riêng của bot (progress, log) để trong thư mục của bot, không đưa vào repo.
+- `scripts/sync-content.ts` chỉ còn dùng khi cần import file từ ngoài vào (đặt `INTERVIEW_CONTENT_SRC`/`ALGO_CONTENT_SRC`).
 
 ## 2. Frontmatter bắt buộc ở đầu mỗi file
 
