@@ -4,8 +4,8 @@ Web ôn tập công khai, đọc nội dung trực tiếp từ các file markdow
 
 ## 1. Vị trí file (nguồn sự thật, ổn định — không ghi vào thư mục thread tạm)
 
-- Interview Vault: `/home/thaotang/.openmausbot/workspaces/9fa38353-1daf-4b6e-a21a-2eaf9e475e21/<section>.md`
-- Algo Coach: `/home/thaotang/.openmausbot/workspaces/a4973d9b-af6e-4c21-965d-63b4704b0fa5/algo/<topic>.md`
+- Interview Vault: `$INTERVIEW_CONTENT_SRC/<section>.md`
+- Algo Coach: `$ALGO_CONTENT_SRC/<topic>.md`
 - File không phải nội dung (progress.md, algo-log.md, MEMORY.md) bị bỏ qua.
 
 ## 2. Frontmatter bắt buộc ở đầu mỗi file
