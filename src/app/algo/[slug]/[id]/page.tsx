@@ -45,7 +45,10 @@ export default async function AlgoQuestionPage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-      <Link href={`/algo/${slug}`} className="text-sm text-muted-foreground hover:underline">
+      <Link
+        href={`/algo/${slug}`}
+        className="inline-flex min-h-[44px] items-center text-sm text-muted-foreground hover:underline sm:min-h-0"
+      >
         ← {section.title}
       </Link>
       <SwipeNav prevUrl={prevUrl} nextUrl={nextUrl}>
@@ -59,7 +62,7 @@ export default async function AlgoQuestionPage({
                 href={question.leetcode}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="text-sm text-muted-foreground underline"
+                className="inline-flex min-h-[44px] items-center text-sm text-muted-foreground underline sm:min-h-0"
               >
                 LeetCode
               </a>

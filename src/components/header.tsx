@@ -8,10 +8,13 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4">
-        <Link href="/" className="min-w-0 truncate text-sm font-semibold sm:text-base">
+        <Link
+          href="/"
+          className="inline-flex min-h-[44px] min-w-0 items-center truncate text-sm font-semibold sm:min-h-0 sm:text-base"
+        >
           {SITE_NAME}
         </Link>
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-[8px]">
           <SearchDialog />
           <LanguageToggle />
           <ThemeToggle />

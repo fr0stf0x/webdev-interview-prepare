@@ -54,7 +54,10 @@ export default async function InterviewQuestionPage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-      <Link href={`/interview/${slug}`} className="text-sm text-muted-foreground hover:underline">
+      <Link
+        href={`/interview/${slug}`}
+        className="inline-flex min-h-[44px] items-center text-sm text-muted-foreground hover:underline sm:min-h-0"
+      >
         ← {section.title}
       </Link>
       <SwipeNav prevUrl={prevUrl} nextUrl={nextUrl}>
