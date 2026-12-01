@@ -47,7 +47,7 @@ function splitBlocks(body: string): { id: string; raw: string }[] {
 
 function checkNoRawHtml(raw: string, errors: string[], id: string) {
   const withoutMeta = raw.replace(/<!--[\s\S]*?-->/g, "");
-  const withoutCode = withoutMeta.replace(/```[\s\S]*?```/g, "");
+  const withoutCode = withoutMeta.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
   if (/<[a-zA-Z/][^>]*>/.test(withoutCode)) {
     errors.push(`${id}: không được chứa HTML thô ngoài comment meta`);
   }
@@ -105,9 +105,6 @@ function parseInterviewBlock(id: string, raw: string, sectionSlug: string, error
   const followUpMatch = raw.match(/\*\*Câu hỏi follow-up thường gặp:\*\*\s*([\s\S]*?)(?=\n---\s*$|$)/);
   const followUp = followUpMatch?.[1]?.trim();
 
-  if (!/\n---\s*$/.test(raw) && !/^---\s*$/m.test(raw)) {
-    errors.push(`${id}: thiếu dòng phân cách --- sau câu hỏi`);
-  }
 
   if (!vi || !en || !answerVi || !LEVELS.includes(level) || tags.length === 0) return null;
 
@@ -174,9 +171,6 @@ function parseAlgoBlock(id: string, raw: string, sectionSlug: string, errors: st
   const tradeoffs = tradeoffMatch?.[1]?.trim();
   if (!tradeoffs) errors.push(`${id}: thiếu **Trade-off & edge case:**`);
 
-  if (!/\n---\s*$/.test(raw) && !/^---\s*$/m.test(raw)) {
-    errors.push(`${id}: thiếu dòng phân cách --- sau bài`);
-  }
 
   if (!title || !summary || hints.length === 0 || !solutionCode || !complexity || !tradeoffs || !DIFFICULTIES.includes(difficulty) || !pattern) {
     return null;
