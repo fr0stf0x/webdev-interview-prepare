@@ -16,7 +16,7 @@ export default function HomePage() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Câu hỏi phỏng vấn</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {interviewSections.map((section) => (
             <SectionCard
               key={section.slug}
@@ -37,7 +37,7 @@ export default function HomePage() {
             description="Nội dung đang được chuẩn hoá, quay lại sau."
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {algoSections.map((section) => (
               <SectionCard
                 key={section.slug}
