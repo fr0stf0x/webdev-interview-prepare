@@ -40,11 +40,14 @@ export interface AlgoQuestion {
   leetcode?: string;
   title: string;
   summary: string;
+  summaryEn?: string;
   hints: string[];
+  hintsEn?: string[];
   solutionLang: string;
   solutionCode: string;
   complexity: string;
   tradeoffs: string;
+  tradeoffsEn?: string;
 }
 
 export type Question = InterviewQuestion | AlgoQuestion;

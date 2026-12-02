@@ -5,7 +5,9 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CodeBlock } from "@/components/code-block";
 import { FilterChipLink } from "@/components/filter-chip";
 import { HintsProgressive } from "@/components/hints-progressive";
+import { AlgoFallbackBanner } from "@/components/algo-fallback-banner";
 import { LocalizedText } from "@/components/localized-text";
+import { LocalizedValue } from "@/components/localized-value";
 import { ShareButton } from "@/components/share-button";
 import { SwipeNav } from "@/components/swipe-nav";
 import { getAdjacentQuestions, getAlgoQuestion, getAlgoSection, getAlgoSections } from "@/lib/content/loader";
@@ -83,11 +85,17 @@ export default async function AlgoQuestionPage({
             <ShareButton title={question.title} url={url} />
           </div>
 
-          <p className="text-sm leading-relaxed">{question.summary}</p>
+          <AlgoFallbackBanner
+            missing={!question.summaryEn || !question.hintsEn || !question.tradeoffsEn}
+          />
+
+          <p className="text-sm leading-relaxed">
+            <LocalizedValue vi={question.summary} en={question.summaryEn} />
+          </p>
 
           <div>
             <h2 className="mb-2 text-sm font-semibold text-muted-foreground"><LocalizedText id="hint" /></h2>
-            <HintsProgressive hints={question.hints} />
+            <HintsProgressive hints={question.hints} hintsEn={question.hintsEn} />
           </div>
 
           <AnswerReveal>
@@ -99,7 +107,7 @@ export default async function AlgoQuestionPage({
               </p>
               <p className="text-sm">
                 <span className="font-semibold"><LocalizedText id="tradeoffs" />: </span>
-                {question.tradeoffs}
+                <LocalizedValue vi={question.tradeoffs} en={question.tradeoffsEn} />
               </p>
             </div>
           </AnswerReveal>

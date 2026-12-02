@@ -54,6 +54,24 @@ export function SearchDialog() {
   const router = useRouter();
   const { lang, t } = useLanguage();
 
+  // router.push() đổi hash trên cùng pathname bằng history.pushState nên không phát "hashchange";
+  // khi đích nằm ở trang hiện tại thì điều hướng hash gốc để card follow-up tự mở và cuộn tới.
+  const openResult = useCallback(
+    (url: string) => {
+      const target = new URL(url, window.location.href);
+      if (target.pathname !== window.location.pathname || !target.hash) {
+        router.push(url);
+        return;
+      }
+      if (window.location.hash === target.hash) {
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+      } else {
+        window.location.hash = target.hash;
+      }
+    },
+    [router],
+  );
+
   const loadIndex = useCallback(() => {
     if (db || loadPromiseRef.current) return loadPromiseRef.current ?? Promise.resolve();
 
@@ -147,7 +165,7 @@ export function SearchDialog() {
                   value={doc.id}
                   onSelect={() => {
                     setOpen(false);
-                    router.push(doc.url);
+                    openResult(doc.url);
                   }}
                 >
                   <div className="flex min-w-0 flex-col">

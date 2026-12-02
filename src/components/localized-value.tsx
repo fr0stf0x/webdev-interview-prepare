@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/providers/language-provider";
 
-export function LocalizedValue({ vi, en }: { vi: string; en: string }) {
+export function LocalizedValue({ vi, en }: { vi: string; en?: string }) {
   const { lang } = useLanguage();
-  return lang === "vi" ? vi : en;
+  return lang === "en" && en ? en : vi;
 }

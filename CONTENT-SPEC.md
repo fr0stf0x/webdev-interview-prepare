@@ -79,13 +79,16 @@ Mỗi câu bắt đầu bằng heading cấp 3 có id ổn định (không bao g
 <!-- meta: difficulty=easy; pattern=hashmap; leetcode=https://leetcode.com/problems/two-sum/ -->
 **Bài:** Two Sum
 **Đề bài tóm tắt:** ...
+**Problem (EN):** ...     (tuỳ chọn, 1 dòng, ngay sau khối VI)
 **Gợi ý:** ...            (có thể nhiều bullet, xếp từ gợi ý nhẹ → mạnh)
+**Hints (EN):** ...       (tuỳ chọn, ngay sau **Gợi ý:**, cùng số bullet và cùng thứ tự)
 **Lời giải:**
 ```ts
 ...
 ```
 **Độ phức tạp:** Time O(n), Space O(n)
 **Trade-off & edge case:** ...
+**Trade-offs (EN):** ...  (tuỳ chọn, ngay sau **Trade-off & edge case:**)
 
 ---
 ```
@@ -93,6 +96,7 @@ Mỗi câu bắt đầu bằng heading cấp 3 có id ổn định (không bao g
 - id: `lc-` + số LeetCode 4 chữ số; bài không phải LeetCode dùng `algo-` + slug.
 - `difficulty`: easy | medium | hard. Code lời giải bằng TypeScript.
 - Không đặt heading `##` bên trong một bài.
+- Các khối EN (`**Problem (EN):**`, `**Hints (EN):**`, `**Trade-offs (EN):**`) đều tuỳ chọn và độc lập; khối nào thiếu thì web ở chế độ EN hiện nội dung VI kèm banner "English answer coming soon". `**Hints (EN):**` nếu có phải cùng số bullet với `**Gợi ý:**` (lint:content báo lỗi nếu lệch). Code lời giải và `**Độ phức tạp:**` dùng chung cho cả hai ngôn ngữ.
 
 ## 5. Quy tắc chung
 

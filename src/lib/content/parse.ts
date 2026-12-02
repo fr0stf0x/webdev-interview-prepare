@@ -207,12 +207,22 @@ function parseAlgoBlock(id: string, raw: string, sectionSlug: string, errors: st
   if (!title) errors.push(`${id}: thiếu **Bài:**`);
   if (!summary) errors.push(`${id}: thiếu **Đề bài tóm tắt:**`);
 
-  const hintsBlock = raw.match(/\*\*Gợi ý:\*\*\s*([\s\S]*?)(?=\*\*Lời giải:\*\*)/)?.[1] ?? "";
-  const hints = hintsBlock
-    .split("\n")
-    .map((l) => l.replace(/^[-*]\s*/, "").trim())
-    .filter(Boolean);
+  const summaryEn = raw.match(/\*\*Problem \(EN\):\*\*\s*(.+)/)?.[1]?.trim();
+
+  const toBullets = (block: string) =>
+    block
+      .split("\n")
+      .map((l) => l.replace(/^[-*]\s*/, "").trim())
+      .filter(Boolean);
+  const hintsBlock =
+    raw.match(/\*\*Gợi ý:\*\*\s*([\s\S]*?)(?=\*\*Hints \(EN\):\*\*|\*\*Lời giải:\*\*)/)?.[1] ?? "";
+  const hints = toBullets(hintsBlock);
   if (hints.length === 0) errors.push(`${id}: thiếu **Gợi ý:**`);
+  const hintsEnBlock = raw.match(/\*\*Hints \(EN\):\*\*\s*([\s\S]*?)(?=\*\*Lời giải:\*\*)/)?.[1];
+  const hintsEn = hintsEnBlock === undefined ? [] : toBullets(hintsEnBlock);
+  if (hintsEnBlock !== undefined && hintsEn.length !== hints.length) {
+    errors.push(`${id}: **Hints (EN):** phải có cùng số gợi ý với **Gợi ý:** (${hintsEn.length} ≠ ${hints.length})`);
+  }
 
   const codeMatch = raw.match(/\*\*Lời giải:\*\*\s*```(\w+)\n([\s\S]*?)```/);
   if (!codeMatch) {
@@ -227,9 +237,14 @@ function parseAlgoBlock(id: string, raw: string, sectionSlug: string, errors: st
   const complexity = raw.match(/\*\*Độ phức tạp:\*\*\s*(.+)/)?.[1]?.trim();
   if (!complexity) errors.push(`${id}: thiếu **Độ phức tạp:**`);
 
-  const tradeoffMatch = raw.match(/\*\*Trade-off & edge case:\*\*\s*([\s\S]*?)(?=\n---\s*$|$)/);
+  const tradeoffMatch = raw.match(
+    /\*\*Trade-off & edge case:\*\*\s*([\s\S]*?)(?=\*\*Trade-offs \(EN\):\*\*|\n---\s*$|$)/
+  );
   const tradeoffs = tradeoffMatch?.[1]?.trim();
   if (!tradeoffs) errors.push(`${id}: thiếu **Trade-off & edge case:**`);
+  const tradeoffsEn = raw
+    .match(/\*\*Trade-offs \(EN\):\*\*\s*([\s\S]*?)(?=\n---\s*$|$)/)?.[1]
+    ?.trim();
 
 
   if (!title || !summary || hints.length === 0 || !solutionCode || !complexity || !tradeoffs || !DIFFICULTIES.includes(difficulty) || !pattern) {
@@ -245,11 +260,14 @@ function parseAlgoBlock(id: string, raw: string, sectionSlug: string, errors: st
     leetcode: meta.leetcode || undefined,
     title,
     summary,
+    summaryEn: summaryEn || undefined,
     hints,
+    hintsEn: hintsEn.length === hints.length ? hintsEn : undefined,
     solutionLang: solutionLang ?? "ts",
     solutionCode,
     complexity,
     tradeoffs,
+    tradeoffsEn: tradeoffsEn || undefined,
   };
 }
 
