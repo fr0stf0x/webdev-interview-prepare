@@ -4,7 +4,7 @@ slug: arrays
 kind: algo
 order: 1
 description: Array, hashmap, two pointers — pattern hay gặp interview
-updated: 2026-12-01
+updated: 2026-12-10
 ---
 
 ### lc-0001
@@ -112,5 +112,45 @@ function threeSum(nums: number[]): number[][] {
 **Độ phức tạp:** Time O(n²) (sort O(n log n) + vòng ngoài × two-pointers O(n²)), Space O(log n)–O(n) tuỳ engine sort (chưa tính output)
 **Trade-off & edge case:** Có thể dùng HashSet để tìm pair tổng `-nums[i]` thay two-pointers (vẫn O(n²)) nhưng xử lý duplicate phức tạp hơn nhiều so với sort + two-pointer. Edge case: array < 3 phần tử → `[]`; nhiều số 0 (`[0,0,0]`); toàn dương hoặc toàn âm → không có nghiệm.
 **Trade-offs (EN):** You can use a HashSet to find pairs summing to `-nums[i]` (still O(n²)), but deduplication is much messier than sorting plus two pointers. Edge cases: fewer than 3 elements → `[]`; multiple zeros (`[0, 0, 0]`); all-positive or all-negative arrays → no valid triplets.
+
+---
+
+### lc-0238
+<!-- meta: difficulty=medium; pattern=prefix-product; leetcode=https://leetcode.com/problems/product-of-array-except-self/ -->
+**Bài:** Product of Array Except Self
+**Đề bài tóm tắt:** Cho mảng số nguyên `nums`, trả về mảng `answer` sao cho `answer[i]` bằng tích của tất cả phần tử trong `nums` trừ `nums[i]`, chạy trong O(n) và không dùng phép chia.
+**Problem (EN):** Given an integer array `nums`, return an array `answer` such that `answer[i]` equals the product of all elements of `nums` except `nums[i]`, in O(n) time without using division.
+**Gợi ý:**
+- Nếu được chia, ta tính tích toàn bộ rồi chia cho `nums[i]` — nhưng cách này hỏng khi mảng chứa số `0` và bị đề cấm.
+- Tách tích quanh vị trí `i` thành 2 nửa: tích toàn bộ phần tử bên trái `i` (prefix) nhân với tích toàn bộ phần tử bên phải `i` (suffix).
+- Quét từ trái sang phải để lưu prefix thẳng vào mảng kết quả `result`, rồi quét ngược từ phải sang trái với 1 biến `suffix` để nhân dồn — không cần 2 mảng phụ.
+**Hints (EN):**
+- With division you could compute the total product and divide by `nums[i]`, but that breaks on zeros and is disallowed by the problem.
+- Split the product around index `i` into two halves: the product of everything to the left (prefix) times the product of everything to the right (suffix).
+- Do a left-to-right pass storing prefix products directly in `result`, then a right-to-left pass with a single running `suffix` variable — eliminating both auxiliary arrays.
+**Lời giải:**
+```ts
+function productExceptSelf(nums: number[]): number[] {
+  const n = nums.length;
+  const result = new Array<number>(n).fill(1);
+
+  let prefix = 1;
+  for (let i = 0; i < n; i++) {
+    result[i] = prefix;
+    prefix *= nums[i];
+  }
+
+  let suffix = 1;
+  for (let i = n - 1; i >= 0; i--) {
+    result[i] *= suffix;
+    suffix *= nums[i];
+  }
+
+  return result;
+}
+```
+**Độ phức tạp:** Time O(n), Space O(1) bộ nhớ phụ (không tính mảng `result` trả về)
+**Trade-off & edge case:** Brute force 2 vòng lặp tốn O(n²). Tạo 2 mảng `prefix[]` và `suffix[]` rõ ràng hơn nhưng tốn O(n) bộ nhớ phụ; gom prefix vào chính `result` rồi nhân suffix tại chỗ giữ code gọn và đạt O(1) extra space. Edge case: mảng có đúng một số `0` (chỉ vị trí số `0` có kết quả khác `0`); có từ hai số `0` trở lên (toàn bộ kết quả là `0`); số âm (trong JS `0 * -1` tạo `-0`, về giá trị `=== 0` nhưng có thể normalize `|| 0` nếu cần so sánh `Object.is`).
+**Trade-offs (EN):** Nested-loop brute force takes O(n²). Maintaining separate `prefix[]` and `suffix[]` arrays is slightly easier to read at O(n) extra space; reusing `result` for prefixes and multiplying a running suffix in place achieves O(1) extra space cleanly. Edge cases: a single zero (only that index gets a non-zero product); two or more zeros (all outputs are `0`); negative numbers (in JS `0 * -1` produces `-0`, which equals `0` under `===` but can be normalized with `|| 0` if `Object.is` matters).
 
 ---
